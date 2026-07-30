@@ -109,11 +109,12 @@ internal abstract class JavaSymbol : ISymbol, ISymbolInternal
 
     public IModuleSymbol ContainingModule => throw new NotSupportedException();
 
-    public INamedTypeSymbol ContainingType => throw new NotSupportedException();
+    public virtual INamedTypeSymbol ContainingType => throw new NotSupportedException();
 
     public INamespaceSymbol ContainingNamespace => throw new NotSupportedException();
 
-    public ISymbol OriginalDefinition => throw new NotSupportedException();
+    // Both concrete symbols are their own original definition; nothing here is ever constructed or reduced.
+    public virtual ISymbol OriginalDefinition => throw new NotSupportedException();
 
     public int MetadataToken => throw new NotSupportedException();
 
