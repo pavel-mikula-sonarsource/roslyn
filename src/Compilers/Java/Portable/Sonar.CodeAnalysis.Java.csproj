@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license. See the LICENSE file in the project root for more information. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Sonar.CodeAnalysis.Java</RootNamespace>
+    <TargetFramework>$(NetRoslyn)</TargetFramework>
+    <IsShipping>false</IsShipping>
+    <IsPackable>false</IsPackable>
+    <!-- ISymbol is [InternalImplementationOnly]; this prototype implements it deliberately. -->
+    <NoWarn>$(NoWarn);RS1009;RS0016;RS0026;RS0027;CS1591;RSEXPERIMENTAL001</NoWarn>
+    <!-- Enable output of generated files back into our Generated directory -->
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath>$(MSBuildThisFileDirectory)\Generated</CompilerGeneratedFilesOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\Portable\Microsoft.CodeAnalysis.csproj" />
+    <ProjectReference Include="..\..\..\Tools\CompilerGeneratorTools\Source\JavaSyntaxGenerator\JavaSyntaxGenerator.csproj">
+      <OutputItemType>Analyzer</OutputItemType>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <SetTargetFramework>TargetFramework=netstandard2.0</SetTargetFramework>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="Syntax\Syntax.xml" />
+    <!-- Don't include the output from a previous source generator execution into future runs; the */** trick here ensures
+         that there's at least one subdirectory, which is our key that it's coming from a source generator. -->
+    <Compile Remove="$(CompilerGeneratedFilesOutputPath)/*/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sonar.CodeAnalysis.Java.UnitTests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Licensed to the .NET Foundation under one or more agreements. The .NET Foundation licenses this file to you under the MIT license. See the LICENSE file in the project root for more information. -->
+
+<!--
+ Consumed by JavaSyntaxGenerator (a source generator); no manual regeneration step.
+ Every <Kind Name="X"/> must match a member of Sonar.CodeAnalysis.Java.SyntaxKind exactly.
+-->
+
+<Tree Root="SyntaxNode">
+  <PredefinedNode Name="JavaSyntaxNode" Base="SyntaxNode"/>
+  <PredefinedNode Name="SyntaxToken" Base="JavaSyntaxNode"/>
+
+  <Node Name="CompilationUnitSyntax" Base="JavaSyntaxNode">
+    <Kind Name="CompilationUnit"/>
+    <Field Name="Members" Type="SyntaxList&lt;ClassDeclarationSyntax&gt;"/>
+    <Field Name="EndOfFileToken" Type="SyntaxToken">
+      <Kind Name="EndOfFileToken"/>
+    </Field>
+  </Node>
+
+  <Node Name="ClassDeclarationSyntax" Base="JavaSyntaxNode">
+    <Kind Name="ClassDeclaration"/>
+    <Field Name="ClassKeyword" Type="SyntaxToken">
+      <Kind Name="ClassKeyword"/>
+    </Field>
+    <Field Name="Identifier" Type="SyntaxToken">
+      <Kind Name="IdentifierToken"/>
+    </Field>
+    <Field Name="OpenBraceToken" Type="SyntaxToken">
+      <Kind Name="OpenBraceToken"/>
+    </Field>
+    <Field Name="Members" Type="SyntaxList&lt;MethodDeclarationSyntax&gt;"/>
+    <Field Name="CloseBraceToken" Type="SyntaxToken">
+      <Kind Name="CloseBraceToken"/>
+    </Field>
+  </Node>
+
+  <Node Name="MethodDeclarationSyntax" Base="JavaSyntaxNode">
+    <Kind Name="MethodDeclaration"/>
+    <Field Name="ReturnType" Type="SyntaxToken">
+      <Kind Name="VoidKeyword"/>
+    </Field>
+    <Field Name="Identifier" Type="SyntaxToken">
+      <Kind Name="IdentifierToken"/>
+    </Field>
+    <Field Name="OpenParenToken" Type="SyntaxToken">
+      <Kind Name="OpenParenToken"/>
+    </Field>
+    <Field Name="CloseParenToken" Type="SyntaxToken">
+      <Kind Name="CloseParenToken"/>
+    </Field>
+    <Field Name="SemicolonToken" Type="SyntaxToken">
+      <Kind Name="SemicolonToken"/>
+    </Field>
+  </Node>
+</Tree>
