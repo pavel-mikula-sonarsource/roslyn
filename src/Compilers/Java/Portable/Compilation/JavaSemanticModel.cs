@@ -81,8 +81,8 @@ internal sealed class JavaSemanticModel : SemanticModel
             : ImmutableArray<ISymbol>.Empty;
 
     /// <remarks>
-    /// One <see cref="DeclarationInfo"/> per class and per method, each with no executable code blocks - there
-    /// are no method bodies in this grammar.
+    /// One <see cref="DeclarationInfo"/> per class and per method, each with no executable code blocks - a method
+    /// body in this grammar is always empty, so there is nothing in it to execute.
     /// </remarks>
     internal override void ComputeDeclarationsInNode(
         SyntaxNode node,

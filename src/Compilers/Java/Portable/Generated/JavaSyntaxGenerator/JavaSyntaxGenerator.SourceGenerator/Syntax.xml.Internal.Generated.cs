@@ -217,9 +217,9 @@ internal sealed partial class MethodDeclarationSyntax : JavaSyntaxNode
     internal readonly SyntaxToken identifier;
     internal readonly SyntaxToken openParenToken;
     internal readonly SyntaxToken closeParenToken;
-    internal readonly SyntaxToken semicolonToken;
+    internal readonly BlockSyntax body;
 
-    internal MethodDeclarationSyntax(SyntaxKind kind, SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, SyntaxToken semicolonToken, DiagnosticInfo[]? diagnostics, SyntaxAnnotation[]? annotations)
+    internal MethodDeclarationSyntax(SyntaxKind kind, SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, BlockSyntax body, DiagnosticInfo[]? diagnostics, SyntaxAnnotation[]? annotations)
       : base(kind, diagnostics, annotations)
     {
         this.SlotCount = 5;
@@ -231,11 +231,11 @@ internal sealed partial class MethodDeclarationSyntax : JavaSyntaxNode
         this.openParenToken = openParenToken;
         this.AdjustFlagsAndWidth(closeParenToken);
         this.closeParenToken = closeParenToken;
-        this.AdjustFlagsAndWidth(semicolonToken);
-        this.semicolonToken = semicolonToken;
+        this.AdjustFlagsAndWidth(body);
+        this.body = body;
     }
 
-    internal MethodDeclarationSyntax(SyntaxKind kind, SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, SyntaxToken semicolonToken, SyntaxFactoryContext context)
+    internal MethodDeclarationSyntax(SyntaxKind kind, SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, BlockSyntax body, SyntaxFactoryContext context)
       : base(kind)
     {
         this.SetFactoryContext(context);
@@ -248,11 +248,11 @@ internal sealed partial class MethodDeclarationSyntax : JavaSyntaxNode
         this.openParenToken = openParenToken;
         this.AdjustFlagsAndWidth(closeParenToken);
         this.closeParenToken = closeParenToken;
-        this.AdjustFlagsAndWidth(semicolonToken);
-        this.semicolonToken = semicolonToken;
+        this.AdjustFlagsAndWidth(body);
+        this.body = body;
     }
 
-    internal MethodDeclarationSyntax(SyntaxKind kind, SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, SyntaxToken semicolonToken)
+    internal MethodDeclarationSyntax(SyntaxKind kind, SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, BlockSyntax body)
       : base(kind)
     {
         this.SlotCount = 5;
@@ -264,15 +264,15 @@ internal sealed partial class MethodDeclarationSyntax : JavaSyntaxNode
         this.openParenToken = openParenToken;
         this.AdjustFlagsAndWidth(closeParenToken);
         this.closeParenToken = closeParenToken;
-        this.AdjustFlagsAndWidth(semicolonToken);
-        this.semicolonToken = semicolonToken;
+        this.AdjustFlagsAndWidth(body);
+        this.body = body;
     }
 
     public SyntaxToken ReturnType => this.returnType;
     public SyntaxToken Identifier => this.identifier;
     public SyntaxToken OpenParenToken => this.openParenToken;
     public SyntaxToken CloseParenToken => this.closeParenToken;
-    public SyntaxToken SemicolonToken => this.semicolonToken;
+    public BlockSyntax Body => this.body;
 
     internal override GreenNode? GetSlot(int index)
         => index switch
@@ -281,7 +281,7 @@ internal sealed partial class MethodDeclarationSyntax : JavaSyntaxNode
             1 => this.identifier,
             2 => this.openParenToken,
             3 => this.closeParenToken,
-            4 => this.semicolonToken,
+            4 => this.body,
             _ => null,
         };
 
@@ -290,11 +290,11 @@ internal sealed partial class MethodDeclarationSyntax : JavaSyntaxNode
     public override void Accept(JavaSyntaxVisitor visitor) => visitor.VisitMethodDeclaration(this);
     public override TResult Accept<TResult>(JavaSyntaxVisitor<TResult> visitor) => visitor.VisitMethodDeclaration(this);
 
-    public MethodDeclarationSyntax Update(SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, SyntaxToken semicolonToken)
+    public MethodDeclarationSyntax Update(SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, BlockSyntax body)
     {
-        if (returnType != this.ReturnType || identifier != this.Identifier || openParenToken != this.OpenParenToken || closeParenToken != this.CloseParenToken || semicolonToken != this.SemicolonToken)
+        if (returnType != this.ReturnType || identifier != this.Identifier || openParenToken != this.OpenParenToken || closeParenToken != this.CloseParenToken || body != this.Body)
         {
-            var newNode = SyntaxFactory.MethodDeclaration(returnType, identifier, openParenToken, closeParenToken, semicolonToken);
+            var newNode = SyntaxFactory.MethodDeclaration(returnType, identifier, openParenToken, closeParenToken, body);
             var diags = GetDiagnostics();
             if (diags?.Length > 0)
                 newNode = newNode.WithDiagnosticsGreen(diags);
@@ -308,10 +308,86 @@ internal sealed partial class MethodDeclarationSyntax : JavaSyntaxNode
     }
 
     internal override GreenNode SetDiagnostics(DiagnosticInfo[]? diagnostics)
-        => new MethodDeclarationSyntax(this.Kind, this.returnType, this.identifier, this.openParenToken, this.closeParenToken, this.semicolonToken, diagnostics, GetAnnotations());
+        => new MethodDeclarationSyntax(this.Kind, this.returnType, this.identifier, this.openParenToken, this.closeParenToken, this.body, diagnostics, GetAnnotations());
 
     internal override GreenNode SetAnnotations(SyntaxAnnotation[]? annotations)
-        => new MethodDeclarationSyntax(this.Kind, this.returnType, this.identifier, this.openParenToken, this.closeParenToken, this.semicolonToken, GetDiagnostics(), annotations);
+        => new MethodDeclarationSyntax(this.Kind, this.returnType, this.identifier, this.openParenToken, this.closeParenToken, this.body, GetDiagnostics(), annotations);
+}
+
+internal sealed partial class BlockSyntax : JavaSyntaxNode
+{
+    internal readonly SyntaxToken openBraceToken;
+    internal readonly SyntaxToken closeBraceToken;
+
+    internal BlockSyntax(SyntaxKind kind, SyntaxToken openBraceToken, SyntaxToken closeBraceToken, DiagnosticInfo[]? diagnostics, SyntaxAnnotation[]? annotations)
+      : base(kind, diagnostics, annotations)
+    {
+        this.SlotCount = 2;
+        this.AdjustFlagsAndWidth(openBraceToken);
+        this.openBraceToken = openBraceToken;
+        this.AdjustFlagsAndWidth(closeBraceToken);
+        this.closeBraceToken = closeBraceToken;
+    }
+
+    internal BlockSyntax(SyntaxKind kind, SyntaxToken openBraceToken, SyntaxToken closeBraceToken, SyntaxFactoryContext context)
+      : base(kind)
+    {
+        this.SetFactoryContext(context);
+        this.SlotCount = 2;
+        this.AdjustFlagsAndWidth(openBraceToken);
+        this.openBraceToken = openBraceToken;
+        this.AdjustFlagsAndWidth(closeBraceToken);
+        this.closeBraceToken = closeBraceToken;
+    }
+
+    internal BlockSyntax(SyntaxKind kind, SyntaxToken openBraceToken, SyntaxToken closeBraceToken)
+      : base(kind)
+    {
+        this.SlotCount = 2;
+        this.AdjustFlagsAndWidth(openBraceToken);
+        this.openBraceToken = openBraceToken;
+        this.AdjustFlagsAndWidth(closeBraceToken);
+        this.closeBraceToken = closeBraceToken;
+    }
+
+    public SyntaxToken OpenBraceToken => this.openBraceToken;
+    public SyntaxToken CloseBraceToken => this.closeBraceToken;
+
+    internal override GreenNode? GetSlot(int index)
+        => index switch
+        {
+            0 => this.openBraceToken,
+            1 => this.closeBraceToken,
+            _ => null,
+        };
+
+    internal override SyntaxNode CreateRed(SyntaxNode? parent, int position) => new Sonar.CodeAnalysis.Java.Syntax.BlockSyntax(this, parent, position);
+
+    public override void Accept(JavaSyntaxVisitor visitor) => visitor.VisitBlock(this);
+    public override TResult Accept<TResult>(JavaSyntaxVisitor<TResult> visitor) => visitor.VisitBlock(this);
+
+    public BlockSyntax Update(SyntaxToken openBraceToken, SyntaxToken closeBraceToken)
+    {
+        if (openBraceToken != this.OpenBraceToken || closeBraceToken != this.CloseBraceToken)
+        {
+            var newNode = SyntaxFactory.Block(openBraceToken, closeBraceToken);
+            var diags = GetDiagnostics();
+            if (diags?.Length > 0)
+                newNode = newNode.WithDiagnosticsGreen(diags);
+            var annotations = GetAnnotations();
+            if (annotations?.Length > 0)
+                newNode = newNode.WithAnnotationsGreen(annotations);
+            return newNode;
+        }
+
+        return this;
+    }
+
+    internal override GreenNode SetDiagnostics(DiagnosticInfo[]? diagnostics)
+        => new BlockSyntax(this.Kind, this.openBraceToken, this.closeBraceToken, diagnostics, GetAnnotations());
+
+    internal override GreenNode SetAnnotations(SyntaxAnnotation[]? annotations)
+        => new BlockSyntax(this.Kind, this.openBraceToken, this.closeBraceToken, GetDiagnostics(), annotations);
 }
 
 internal partial class JavaSyntaxVisitor<TResult>
@@ -319,6 +395,7 @@ internal partial class JavaSyntaxVisitor<TResult>
     public virtual TResult VisitCompilationUnit(CompilationUnitSyntax node) => this.DefaultVisit(node);
     public virtual TResult VisitClassDeclaration(ClassDeclarationSyntax node) => this.DefaultVisit(node);
     public virtual TResult VisitMethodDeclaration(MethodDeclarationSyntax node) => this.DefaultVisit(node);
+    public virtual TResult VisitBlock(BlockSyntax node) => this.DefaultVisit(node);
 }
 
 internal partial class JavaSyntaxVisitor
@@ -326,6 +403,7 @@ internal partial class JavaSyntaxVisitor
     public virtual void VisitCompilationUnit(CompilationUnitSyntax node) => this.DefaultVisit(node);
     public virtual void VisitClassDeclaration(ClassDeclarationSyntax node) => this.DefaultVisit(node);
     public virtual void VisitMethodDeclaration(MethodDeclarationSyntax node) => this.DefaultVisit(node);
+    public virtual void VisitBlock(BlockSyntax node) => this.DefaultVisit(node);
 }
 
 internal partial class ContextAwareSyntax
@@ -372,7 +450,7 @@ internal partial class ContextAwareSyntax
         return new ClassDeclarationSyntax(SyntaxKind.ClassDeclaration, classKeyword, identifier, openBraceToken, members.Node, closeBraceToken, this.context);
     }
 
-    public MethodDeclarationSyntax MethodDeclaration(SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, SyntaxToken semicolonToken)
+    public MethodDeclarationSyntax MethodDeclaration(SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, BlockSyntax body)
     {
 #if DEBUG
         if (returnType == null) throw new ArgumentNullException(nameof(returnType));
@@ -383,11 +461,32 @@ internal partial class ContextAwareSyntax
         if (openParenToken.Kind != SyntaxKind.OpenParenToken) throw new ArgumentException(nameof(openParenToken));
         if (closeParenToken == null) throw new ArgumentNullException(nameof(closeParenToken));
         if (closeParenToken.Kind != SyntaxKind.CloseParenToken) throw new ArgumentException(nameof(closeParenToken));
-        if (semicolonToken == null) throw new ArgumentNullException(nameof(semicolonToken));
-        if (semicolonToken.Kind != SyntaxKind.SemicolonToken) throw new ArgumentException(nameof(semicolonToken));
+        if (body == null) throw new ArgumentNullException(nameof(body));
 #endif
 
-        return new MethodDeclarationSyntax(SyntaxKind.MethodDeclaration, returnType, identifier, openParenToken, closeParenToken, semicolonToken, this.context);
+        return new MethodDeclarationSyntax(SyntaxKind.MethodDeclaration, returnType, identifier, openParenToken, closeParenToken, body, this.context);
+    }
+
+    public BlockSyntax Block(SyntaxToken openBraceToken, SyntaxToken closeBraceToken)
+    {
+#if DEBUG
+        if (openBraceToken == null) throw new ArgumentNullException(nameof(openBraceToken));
+        if (openBraceToken.Kind != SyntaxKind.OpenBraceToken) throw new ArgumentException(nameof(openBraceToken));
+        if (closeBraceToken == null) throw new ArgumentNullException(nameof(closeBraceToken));
+        if (closeBraceToken.Kind != SyntaxKind.CloseBraceToken) throw new ArgumentException(nameof(closeBraceToken));
+#endif
+
+        int hash;
+        var cached = JavaSyntaxNodeCache.TryGetNode((int)SyntaxKind.Block, openBraceToken, closeBraceToken, this.context, out hash);
+        if (cached != null) return (BlockSyntax)cached;
+
+        var result = new BlockSyntax(SyntaxKind.Block, openBraceToken, closeBraceToken, this.context);
+        if (hash >= 0)
+        {
+            SyntaxNodeCache.AddNode(result, hash);
+        }
+
+        return result;
     }
 }
 
@@ -430,7 +529,7 @@ internal static partial class SyntaxFactory
         return new ClassDeclarationSyntax(SyntaxKind.ClassDeclaration, classKeyword, identifier, openBraceToken, members.Node, closeBraceToken);
     }
 
-    public static MethodDeclarationSyntax MethodDeclaration(SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, SyntaxToken semicolonToken)
+    public static MethodDeclarationSyntax MethodDeclaration(SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, BlockSyntax body)
     {
 #if DEBUG
         if (returnType == null) throw new ArgumentNullException(nameof(returnType));
@@ -441,10 +540,31 @@ internal static partial class SyntaxFactory
         if (openParenToken.Kind != SyntaxKind.OpenParenToken) throw new ArgumentException(nameof(openParenToken));
         if (closeParenToken == null) throw new ArgumentNullException(nameof(closeParenToken));
         if (closeParenToken.Kind != SyntaxKind.CloseParenToken) throw new ArgumentException(nameof(closeParenToken));
-        if (semicolonToken == null) throw new ArgumentNullException(nameof(semicolonToken));
-        if (semicolonToken.Kind != SyntaxKind.SemicolonToken) throw new ArgumentException(nameof(semicolonToken));
+        if (body == null) throw new ArgumentNullException(nameof(body));
 #endif
 
-        return new MethodDeclarationSyntax(SyntaxKind.MethodDeclaration, returnType, identifier, openParenToken, closeParenToken, semicolonToken);
+        return new MethodDeclarationSyntax(SyntaxKind.MethodDeclaration, returnType, identifier, openParenToken, closeParenToken, body);
+    }
+
+    public static BlockSyntax Block(SyntaxToken openBraceToken, SyntaxToken closeBraceToken)
+    {
+#if DEBUG
+        if (openBraceToken == null) throw new ArgumentNullException(nameof(openBraceToken));
+        if (openBraceToken.Kind != SyntaxKind.OpenBraceToken) throw new ArgumentException(nameof(openBraceToken));
+        if (closeBraceToken == null) throw new ArgumentNullException(nameof(closeBraceToken));
+        if (closeBraceToken.Kind != SyntaxKind.CloseBraceToken) throw new ArgumentException(nameof(closeBraceToken));
+#endif
+
+        int hash;
+        var cached = SyntaxNodeCache.TryGetNode((int)SyntaxKind.Block, openBraceToken, closeBraceToken, out hash);
+        if (cached != null) return (BlockSyntax)cached;
+
+        var result = new BlockSyntax(SyntaxKind.Block, openBraceToken, closeBraceToken);
+        if (hash >= 0)
+        {
+            SyntaxNodeCache.AddNode(result, hash);
+        }
+
+        return result;
     }
 }

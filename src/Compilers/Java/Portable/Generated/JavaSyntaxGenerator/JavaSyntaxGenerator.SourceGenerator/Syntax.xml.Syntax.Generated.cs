@@ -119,6 +119,7 @@ public sealed partial class ClassDeclarationSyntax : JavaSyntaxNode
 /// </remarks>
 public sealed partial class MethodDeclarationSyntax : JavaSyntaxNode
 {
+    private BlockSyntax? body;
 
     internal MethodDeclarationSyntax(InternalSyntax.JavaSyntaxNode green, SyntaxNode? parent, int position)
       : base(green, parent, position)
@@ -133,20 +134,20 @@ public sealed partial class MethodDeclarationSyntax : JavaSyntaxNode
 
     public SyntaxToken CloseParenToken => new SyntaxToken(this, ((InternalSyntax.MethodDeclarationSyntax)this.Green).closeParenToken, GetChildPosition(3), GetChildIndex(3));
 
-    public SyntaxToken SemicolonToken => new SyntaxToken(this, ((InternalSyntax.MethodDeclarationSyntax)this.Green).semicolonToken, GetChildPosition(4), GetChildIndex(4));
+    public BlockSyntax Body => GetRed(ref this.body, 4)!;
 
-    internal override SyntaxNode? GetNodeSlot(int index) => null;
+    internal override SyntaxNode? GetNodeSlot(int index) => index == 4 ? GetRed(ref this.body, 4)! : null;
 
-    internal override SyntaxNode? GetCachedSlot(int index) => null;
+    internal override SyntaxNode? GetCachedSlot(int index) => index == 4 ? this.body : null;
 
     public override void Accept(JavaSyntaxVisitor visitor) => visitor.VisitMethodDeclaration(this);
     public override TResult? Accept<TResult>(JavaSyntaxVisitor<TResult> visitor) where TResult : default => visitor.VisitMethodDeclaration(this);
 
-    public MethodDeclarationSyntax Update(SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, SyntaxToken semicolonToken)
+    public MethodDeclarationSyntax Update(SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, BlockSyntax body)
     {
-        if (returnType != this.ReturnType || identifier != this.Identifier || openParenToken != this.OpenParenToken || closeParenToken != this.CloseParenToken || semicolonToken != this.SemicolonToken)
+        if (returnType != this.ReturnType || identifier != this.Identifier || openParenToken != this.OpenParenToken || closeParenToken != this.CloseParenToken || body != this.Body)
         {
-            var newNode = SyntaxFactory.MethodDeclaration(returnType, identifier, openParenToken, closeParenToken, semicolonToken);
+            var newNode = SyntaxFactory.MethodDeclaration(returnType, identifier, openParenToken, closeParenToken, body);
             var annotations = GetAnnotations();
             return annotations?.Length > 0 ? newNode.WithAnnotations(annotations) : newNode;
         }
@@ -154,9 +155,50 @@ public sealed partial class MethodDeclarationSyntax : JavaSyntaxNode
         return this;
     }
 
-    public MethodDeclarationSyntax WithReturnType(SyntaxToken returnType) => Update(returnType, this.Identifier, this.OpenParenToken, this.CloseParenToken, this.SemicolonToken);
-    public MethodDeclarationSyntax WithIdentifier(SyntaxToken identifier) => Update(this.ReturnType, identifier, this.OpenParenToken, this.CloseParenToken, this.SemicolonToken);
-    public MethodDeclarationSyntax WithOpenParenToken(SyntaxToken openParenToken) => Update(this.ReturnType, this.Identifier, openParenToken, this.CloseParenToken, this.SemicolonToken);
-    public MethodDeclarationSyntax WithCloseParenToken(SyntaxToken closeParenToken) => Update(this.ReturnType, this.Identifier, this.OpenParenToken, closeParenToken, this.SemicolonToken);
-    public MethodDeclarationSyntax WithSemicolonToken(SyntaxToken semicolonToken) => Update(this.ReturnType, this.Identifier, this.OpenParenToken, this.CloseParenToken, semicolonToken);
+    public MethodDeclarationSyntax WithReturnType(SyntaxToken returnType) => Update(returnType, this.Identifier, this.OpenParenToken, this.CloseParenToken, this.Body);
+    public MethodDeclarationSyntax WithIdentifier(SyntaxToken identifier) => Update(this.ReturnType, identifier, this.OpenParenToken, this.CloseParenToken, this.Body);
+    public MethodDeclarationSyntax WithOpenParenToken(SyntaxToken openParenToken) => Update(this.ReturnType, this.Identifier, openParenToken, this.CloseParenToken, this.Body);
+    public MethodDeclarationSyntax WithCloseParenToken(SyntaxToken closeParenToken) => Update(this.ReturnType, this.Identifier, this.OpenParenToken, closeParenToken, this.Body);
+    public MethodDeclarationSyntax WithBody(BlockSyntax body) => Update(this.ReturnType, this.Identifier, this.OpenParenToken, this.CloseParenToken, body);
+}
+
+/// <remarks>
+/// <para>This node is associated with the following syntax kinds:</para>
+/// <list type="bullet">
+/// <item><description><see cref="SyntaxKind.Block"/></description></item>
+/// </list>
+/// </remarks>
+public sealed partial class BlockSyntax : JavaSyntaxNode
+{
+
+    internal BlockSyntax(InternalSyntax.JavaSyntaxNode green, SyntaxNode? parent, int position)
+      : base(green, parent, position)
+    {
+    }
+
+    public SyntaxToken OpenBraceToken => new SyntaxToken(this, ((InternalSyntax.BlockSyntax)this.Green).openBraceToken, Position, 0);
+
+    public SyntaxToken CloseBraceToken => new SyntaxToken(this, ((InternalSyntax.BlockSyntax)this.Green).closeBraceToken, GetChildPosition(1), GetChildIndex(1));
+
+    internal override SyntaxNode? GetNodeSlot(int index) => null;
+
+    internal override SyntaxNode? GetCachedSlot(int index) => null;
+
+    public override void Accept(JavaSyntaxVisitor visitor) => visitor.VisitBlock(this);
+    public override TResult? Accept<TResult>(JavaSyntaxVisitor<TResult> visitor) where TResult : default => visitor.VisitBlock(this);
+
+    public BlockSyntax Update(SyntaxToken openBraceToken, SyntaxToken closeBraceToken)
+    {
+        if (openBraceToken != this.OpenBraceToken || closeBraceToken != this.CloseBraceToken)
+        {
+            var newNode = SyntaxFactory.Block(openBraceToken, closeBraceToken);
+            var annotations = GetAnnotations();
+            return annotations?.Length > 0 ? newNode.WithAnnotations(annotations) : newNode;
+        }
+
+        return this;
+    }
+
+    public BlockSyntax WithOpenBraceToken(SyntaxToken openBraceToken) => Update(openBraceToken, this.CloseBraceToken);
+    public BlockSyntax WithCloseBraceToken(SyntaxToken closeBraceToken) => Update(this.OpenBraceToken, closeBraceToken);
 }

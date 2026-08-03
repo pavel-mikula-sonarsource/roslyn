@@ -37,4 +37,10 @@ public enum SyntaxKind : ushort
     CompilationUnit = 300,
     ClassDeclaration = 301,
     MethodDeclaration = 302,
+
+    /// <summary>
+    /// Must stay the highest value: <c>JavaExtensions.IsJavaKind</c> uses it as the upper bound of the range that
+    /// tells our kinds apart from another language's.
+    /// </summary>
+    Block = 303,
 }

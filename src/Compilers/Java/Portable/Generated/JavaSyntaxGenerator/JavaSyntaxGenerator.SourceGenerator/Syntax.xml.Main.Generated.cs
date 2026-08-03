@@ -26,6 +26,9 @@ public partial class JavaSyntaxVisitor<TResult>
 
     /// <summary>Called when the visitor visits a MethodDeclarationSyntax node.</summary>
     public virtual TResult? VisitMethodDeclaration(MethodDeclarationSyntax node) => this.DefaultVisit(node);
+
+    /// <summary>Called when the visitor visits a BlockSyntax node.</summary>
+    public virtual TResult? VisitBlock(BlockSyntax node) => this.DefaultVisit(node);
 }
 
 public partial class JavaSyntaxVisitor
@@ -38,6 +41,9 @@ public partial class JavaSyntaxVisitor
 
     /// <summary>Called when the visitor visits a MethodDeclarationSyntax node.</summary>
     public virtual void VisitMethodDeclaration(MethodDeclarationSyntax node) => this.DefaultVisit(node);
+
+    /// <summary>Called when the visitor visits a BlockSyntax node.</summary>
+    public virtual void VisitBlock(BlockSyntax node) => this.DefaultVisit(node);
 }
 
 public static partial class SyntaxFactory
@@ -77,21 +83,37 @@ public static partial class SyntaxFactory
         => SyntaxFactory.ClassDeclaration(SyntaxFactory.Token(SyntaxKind.ClassKeyword), SyntaxFactory.Identifier(identifier), SyntaxFactory.Token(SyntaxKind.OpenBraceToken), default, SyntaxFactory.Token(SyntaxKind.CloseBraceToken));
 
     /// <summary>Creates a new MethodDeclarationSyntax instance.</summary>
-    public static MethodDeclarationSyntax MethodDeclaration(SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, SyntaxToken semicolonToken)
+    public static MethodDeclarationSyntax MethodDeclaration(SyntaxToken returnType, SyntaxToken identifier, SyntaxToken openParenToken, SyntaxToken closeParenToken, BlockSyntax body)
     {
         if (returnType.Kind() != SyntaxKind.VoidKeyword) throw new ArgumentException(nameof(returnType));
         if (identifier.Kind() != SyntaxKind.IdentifierToken) throw new ArgumentException(nameof(identifier));
         if (openParenToken.Kind() != SyntaxKind.OpenParenToken) throw new ArgumentException(nameof(openParenToken));
         if (closeParenToken.Kind() != SyntaxKind.CloseParenToken) throw new ArgumentException(nameof(closeParenToken));
-        if (semicolonToken.Kind() != SyntaxKind.SemicolonToken) throw new ArgumentException(nameof(semicolonToken));
-        return (MethodDeclarationSyntax)Syntax.InternalSyntax.SyntaxFactory.MethodDeclaration((Syntax.InternalSyntax.SyntaxToken)returnType.Node!, (Syntax.InternalSyntax.SyntaxToken)identifier.Node!, (Syntax.InternalSyntax.SyntaxToken)openParenToken.Node!, (Syntax.InternalSyntax.SyntaxToken)closeParenToken.Node!, (Syntax.InternalSyntax.SyntaxToken)semicolonToken.Node!).CreateRed();
+        if (body == null) throw new ArgumentNullException(nameof(body));
+        return (MethodDeclarationSyntax)Syntax.InternalSyntax.SyntaxFactory.MethodDeclaration((Syntax.InternalSyntax.SyntaxToken)returnType.Node!, (Syntax.InternalSyntax.SyntaxToken)identifier.Node!, (Syntax.InternalSyntax.SyntaxToken)openParenToken.Node!, (Syntax.InternalSyntax.SyntaxToken)closeParenToken.Node!, (Syntax.InternalSyntax.BlockSyntax)body.Green).CreateRed();
     }
 
     /// <summary>Creates a new MethodDeclarationSyntax instance.</summary>
+    public static MethodDeclarationSyntax MethodDeclaration(SyntaxToken identifier, BlockSyntax body)
+        => SyntaxFactory.MethodDeclaration(SyntaxFactory.Token(SyntaxKind.VoidKeyword), identifier, SyntaxFactory.Token(SyntaxKind.OpenParenToken), SyntaxFactory.Token(SyntaxKind.CloseParenToken), body);
+
+    /// <summary>Creates a new MethodDeclarationSyntax instance.</summary>
     public static MethodDeclarationSyntax MethodDeclaration(SyntaxToken identifier)
-        => SyntaxFactory.MethodDeclaration(SyntaxFactory.Token(SyntaxKind.VoidKeyword), identifier, SyntaxFactory.Token(SyntaxKind.OpenParenToken), SyntaxFactory.Token(SyntaxKind.CloseParenToken), SyntaxFactory.Token(SyntaxKind.SemicolonToken));
+        => SyntaxFactory.MethodDeclaration(SyntaxFactory.Token(SyntaxKind.VoidKeyword), identifier, SyntaxFactory.Token(SyntaxKind.OpenParenToken), SyntaxFactory.Token(SyntaxKind.CloseParenToken), SyntaxFactory.Block());
 
     /// <summary>Creates a new MethodDeclarationSyntax instance.</summary>
     public static MethodDeclarationSyntax MethodDeclaration(string identifier)
-        => SyntaxFactory.MethodDeclaration(SyntaxFactory.Token(SyntaxKind.VoidKeyword), SyntaxFactory.Identifier(identifier), SyntaxFactory.Token(SyntaxKind.OpenParenToken), SyntaxFactory.Token(SyntaxKind.CloseParenToken), SyntaxFactory.Token(SyntaxKind.SemicolonToken));
+        => SyntaxFactory.MethodDeclaration(SyntaxFactory.Token(SyntaxKind.VoidKeyword), SyntaxFactory.Identifier(identifier), SyntaxFactory.Token(SyntaxKind.OpenParenToken), SyntaxFactory.Token(SyntaxKind.CloseParenToken), SyntaxFactory.Block());
+
+    /// <summary>Creates a new BlockSyntax instance.</summary>
+    public static BlockSyntax Block(SyntaxToken openBraceToken, SyntaxToken closeBraceToken)
+    {
+        if (openBraceToken.Kind() != SyntaxKind.OpenBraceToken) throw new ArgumentException(nameof(openBraceToken));
+        if (closeBraceToken.Kind() != SyntaxKind.CloseBraceToken) throw new ArgumentException(nameof(closeBraceToken));
+        return (BlockSyntax)Syntax.InternalSyntax.SyntaxFactory.Block((Syntax.InternalSyntax.SyntaxToken)openBraceToken.Node!, (Syntax.InternalSyntax.SyntaxToken)closeBraceToken.Node!).CreateRed();
+    }
+
+    /// <summary>Creates a new BlockSyntax instance.</summary>
+    public static BlockSyntax Block()
+        => SyntaxFactory.Block(SyntaxFactory.Token(SyntaxKind.OpenBraceToken), SyntaxFactory.Token(SyntaxKind.CloseBraceToken));
 }

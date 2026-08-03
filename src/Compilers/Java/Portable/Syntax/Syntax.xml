@@ -49,8 +49,17 @@
     <Field Name="CloseParenToken" Type="SyntaxToken">
       <Kind Name="CloseParenToken"/>
     </Field>
-    <Field Name="SemicolonToken" Type="SyntaxToken">
-      <Kind Name="SemicolonToken"/>
+    <Field Name="Body" Type="BlockSyntax"/>
+  </Node>
+
+  <!-- Always empty: the grammar has no statements, so a block is nothing but its braces. -->
+  <Node Name="BlockSyntax" Base="JavaSyntaxNode">
+    <Kind Name="Block"/>
+    <Field Name="OpenBraceToken" Type="SyntaxToken">
+      <Kind Name="OpenBraceToken"/>
+    </Field>
+    <Field Name="CloseBraceToken" Type="SyntaxToken">
+      <Kind Name="CloseBraceToken"/>
     </Field>
   </Node>
 </Tree>

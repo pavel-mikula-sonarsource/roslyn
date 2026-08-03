@@ -12,7 +12,8 @@ namespace Sonar.CodeAnalysis.Java.Syntax.InternalSyntax;
 /// <code>
 /// CompilationUnit  : ClassDeclaration* EOF
 /// ClassDeclaration : 'class' IDENT '{' MethodDeclaration* '}'
-/// MethodDeclaration: 'void' IDENT '(' ')' ';'
+/// MethodDeclaration: 'void' IDENT '(' ')' Block
+/// Block            : '{' '}'
 /// </code>
 /// </summary>
 /// <remarks>
@@ -61,7 +62,13 @@ internal sealed class LanguageParser
             EatToken(SyntaxKind.IdentifierToken),
             EatToken(SyntaxKind.OpenParenToken),
             EatToken(SyntaxKind.CloseParenToken),
-            EatToken(SyntaxKind.SemicolonToken));
+            ParseBlock());
+
+    /// <summary>
+    /// An always-empty body: the grammar has no statements, so the closing brace has to follow the opening one.
+    /// </summary>
+    private BlockSyntax ParseBlock() =>
+        SyntaxFactory.Block(EatToken(SyntaxKind.OpenBraceToken), EatToken(SyntaxKind.CloseBraceToken));
 
     private SyntaxToken EatToken(SyntaxKind expected)
     {

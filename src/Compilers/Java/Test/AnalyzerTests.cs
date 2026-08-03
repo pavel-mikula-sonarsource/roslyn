@@ -24,12 +24,12 @@ public class AnalyzerTests
     {
         var diagnostics = await Analyze("""
             class Big {
-              void a();
-              void b();
-              void c();
-              void d();
-              void e();
-              void f();
+              void a() { }
+              void b() { }
+              void c() { }
+              void d() { }
+              void e() { }
+              void f() { }
             }
             """);
 
@@ -44,11 +44,11 @@ public class AnalyzerTests
     {
         var diagnostics = await Analyze("""
             class Small {
-              void a();
-              void b();
-              void c();
-              void d();
-              void e();
+              void a() { }
+              void b() { }
+              void c() { }
+              void d() { }
+              void e() { }
             }
             """);
 
@@ -71,33 +71,22 @@ public class AnalyzerTests
 [DiagnosticAnalyzer(LanguageConstants.Java)]
 public sealed class TooManyMethodsAnalyzer : DiagnosticAnalyzer
 {
-    public static readonly DiagnosticDescriptor Rule = new(
-        "JAVA0001",
-        "Too many methods",
-        "Class '{0}' has {1} methods",
-        "Design",
-        DiagnosticSeverity.Warning,
-        isEnabledByDefault: true);
+    public static readonly DiagnosticDescriptor Rule = new("JAVA0001", "Too many methods", "Class '{0}' has {1} methods", "Design", DiagnosticSeverity.Warning, isEnabledByDefault: true);
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
     public override void Initialize(AnalysisContext context)
     {
-
-        context.RegisterSyntaxNodeAction(
-            c =>
+        context.RegisterSyntaxNodeAction(c =>
             {
                 var declaration = (ClassDeclarationSyntax)c.Node;
                 if (declaration.Members.Count > 5)
                 {
-                    c.ReportDiagnostic(Diagnostic.Create(
-                        Rule,
-                        declaration.Identifier.GetLocation(),
-                        declaration.Identifier.ValueText,
-                        declaration.Members.Count));
+                    c.ReportDiagnostic(Diagnostic.Create(Rule, declaration.Identifier.GetLocation(), declaration.Identifier.ValueText, declaration.Members.Count));
                 }
             },
             SyntaxKind.ClassDeclaration);
+
         context.RegisterSyntaxNodeAction(c =>
         {
             var input = c.ContainingSymbol;

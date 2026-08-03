@@ -12,7 +12,7 @@ using Sonar.CodeAnalysis.Java.Syntax;
 namespace Sonar.CodeAnalysis.Java;
 
 /// <summary>
-/// A bodyless <c>void</c> method, exposed as a real <see cref="IMethodSymbol"/>.
+/// A parameterless <c>void</c> method with an empty body, exposed as a real <see cref="IMethodSymbol"/>.
 /// </summary>
 /// <remarks>
 /// <see cref="IMethodSymbol.ReturnType"/> is the one member that cannot be answered: it is a non-nullable

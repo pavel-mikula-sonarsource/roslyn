@@ -26,7 +26,7 @@ public static class JavaExtensions
     // A raw kind belongs to another language when its node is not ours. Every kind this grammar defines fits in
     // ushort and is non-negative, so the range check alone is enough to keep foreign tokens from aliasing onto ours.
     private static bool IsJavaKind(int rawKind) =>
-        rawKind > (int)SyntaxKind.None && rawKind <= (int)SyntaxKind.MethodDeclaration;
+        rawKind > (int)SyntaxKind.None && rawKind <= (int)SyntaxKind.Block;
 }
 
 /// <summary>
